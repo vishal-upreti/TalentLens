@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% from 'ui.html' import csrf %}
+{% block title %}{{'Create account' if register else 'Sign in'}}{% endblock %}
+{% block content %}
+<div class="auth-grid">
+  <section class="auth-story"><p class="kicker">TalentLens recruitment workspace</p>
+    <h1>AI-Powered Intelligent Recruitment <em>and Resume Analysis System</em></h1>
+    <div class="rubric"><h3>Inside a hybrid match</h3><div class="segments"><i></i><i></i><i></i></div>
+      <dl><div><dt>Semantic similarity</dt><dd>40%</dd></div><div><dt>Text similarity</dt><dd>30%</dd></div><div><dt>Required skills</dt><dd>30%</dd></div></dl>
+      <p>Default weights for openings with required skills. A recruiter reviews the evidence and chooses the stage.</p>
+    </div>
+  </section>
+  <section class="auth-form">
+    <h2>{{'Create your account' if register else 'Welcome back'}}</h2><p>{{'Choose how you will use TalentLens.' if register else 'Sign in to your recruitment workspace.'}}</p>
+    <form method="post" class="stack">{{csrf()}}
+    {% if register %}
+      <label>Full name<input name="name" value="{{request.form.get('name','')}}" maxlength="80" required autocomplete="name"></label>
+      <label>Account type<select id="account-role" name="role"><option value="candidate">Candidate</option><option value="recruiter" {{'selected' if request.form.get('role')=='recruiter'}}>Recruiter</option></select></label>
+      <label id="invite-label">Recruiter invitation <small>Required for recruiter accounts</small><input name="invite" autocomplete="off"></label>
+    {% endif %}
+      <label>Email address<input name="email" type="email" value="{{request.form.get('email','')}}" required maxlength="254" autocomplete="email"></label>
+      <label>Password<input name="password" type="password" maxlength="160" {% if register %}minlength="12" placeholder="At least 12 characters"{% endif %} autocomplete="{{'new-password' if register else 'current-password'}}" required></label>
+      <button class="btn primary">{{'Create account' if register else 'Sign in'}}</button>
+    </form>
+    <p class="auth-foot">{{'Already registered?' if register else 'New to TalentLens?'}} <a href="{{url_for('auth.login') if register else url_for('auth.register')}}">{{'Sign in' if register else 'Create an account'}}</a></p>
+  </section>
+</div>
+{% endblock %}

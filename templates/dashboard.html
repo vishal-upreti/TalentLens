@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% from 'ui.html' import score,pill %}
+{% block title %}Recruitment overview{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Recruitment overview</h1><p>Track applications, skill evidence and recruiter decisions.</p></div><a class="btn primary" href="{{url_for('web.job_form')}}">＋ New opening</a></div>
+<form class="panel filters" method="get">
+  <label>Opening<select aria-label="Opening" name="job"><option value="">All openings</option>{% for j in jobs %}<option value="{{j.id}}" {{'selected' if selected==j.id|string}}>{{j.title}}</option>{% endfor %}</select></label>
+  <label>Period<select aria-label="Period" name="days">{% for v,n in [('all','All time'),('7','Last 7 days'),('30','Last 30 days'),('90','Last 90 days')] %}<option value="{{v}}" {{'selected' if days==v}}>{{n}}</option>{% endfor %}</select></label>
+  <label>Stage<select aria-label="Stage" name="stage"><option value="">All stages</option>{% for s in stages %}<option {{'selected' if stage==s}}>{{s}}</option>{% endfor %}</select></label>
+  <button class="btn soft">Apply filters</button>
+</form>
+<div class="metrics">
+  {% for label,val,detail in [('Open roles',open_count,'Accepting resumes'),('Applications',count,'In this cohort'),('Average match',score(average) if average is not none else '—','Scored applications'),('Shortlisted',shortlisted,'Marked by a recruiter')] %}
+  <article class="panel metric"><h2>{{label}}</h2><strong>{{val}}</strong><p>{{detail}}</p></article>{% endfor %}
+</div>
+<div class="board">
+  <section class="panel"><h2>Review pipeline</h2><p>Select a stage to inspect its applications.</p>
+  {% for s,n in pipeline %}<a class="barrow" href="{{url_for('web.dashboard',job=selected,days=days,stage=s)}}"><span>{{s}}</span><progress max="{{count or 1}}" value="{{n}}"></progress><b>{{n}}</b></a>{% endfor %}</section>
+  <section class="panel"><h2>Match distribution</h2><p>Document match by score range.</p>
+  {% for label,n in bands.items() %}<div class="barrow"><span>{{label}}%</span><progress max="{{bands.values()|max or 1}}" value="{{n}}"></progress><b>{{n}}</b></div>{% endfor %}<small>{{unscored}} awaiting manual evidence review</small></section>
+</div>
+<div class="board wide"><section class="panel"><h2>Recent applications</h2>
+{% if recent %}<div class="scroll"><table><thead><tr><th>Application</th><th>Opening</th><th>Stage</th><th>Match</th></tr></thead><tbody>
+{% for r in recent %}<tr><td><a href="{{url_for('web.application',app_id=r.id)}}">{{r.ref}}</a></td><td>{{r.title}}</td><td>{{pill(r.status)}}</td><td>{{score(r.score)}}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>No applications in this view.</p>{% endif %}</section>
+<section class="panel"><h2>Skill gaps</h2><p>Applications without a required skill mention.</p>
+{% for s,n in gaps %}<div class="pair"><span>{{s}}</span><b>{{n}}</b></div>{% else %}<p>No recorded gaps.</p>{% endfor %}</section></div>
+{% endblock %}

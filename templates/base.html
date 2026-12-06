@@ -1,0 +1,36 @@
+{% from 'ui.html' import csrf,brand %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Recruitment workspace{% endblock %} · TalentLens</title>
+  <script src="{{ url_for('static',filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static',filename='styles.css') }}">
+  <script defer src="{{ url_for('static',filename='workspace.js') }}"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+{% if g.user %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brandlink" href="{{ url_for('web.dashboard') }}">{{brand()}}</a>
+    <nav aria-label="Workspace">
+      <small>Workspace</small>
+      <a class="{{ 'active' if request.endpoint=='web.dashboard' }}" href="{{url_for('web.dashboard')}}">{{ 'Overview' if g.user.role=='recruiter' else 'My applications' }}</a>
+      <a class="{{ 'active' if request.endpoint!='web.dashboard' }}" href="{{url_for('web.jobs')}}">{{ 'Job openings' if g.user.role=='recruiter' else 'Browse openings' }}</a>
+    </nav>
+    <div class="account"><div class="avatar">{{ g.user.name[:1]|upper }}</div><div><strong>{{g.user.name}}</strong><small>{{g.user.role|title}}</small></div></div>
+    <form method="post" action="{{url_for('auth.logout')}}">{{csrf()}}<button class="subtle">Sign out</button></form>
+  </aside>
+  <div class="canvas">
+    <header class="top"><div><button type="button" class="menu" aria-controls="sidebar" aria-expanded="false">Menu</button> Recruitment workspace</div><button class="theme" type="button" data-theme>Theme</button></header>
+{% else %}
+  <header class="publicbar"><a class="brandlink" href="{{url_for('web.index')}}">{{brand()}}</a><button class="theme" type="button" data-theme>Theme</button></header>
+{% endif %}
+<main id="content" class="{{ 'workspace' if g.user else 'public' }}">
+  {% for kind,msg in get_flashed_messages(with_categories=true) %}<div class="notice {{kind}}" role="{{ 'alert' if kind=='error' else 'status' }}">{{msg}}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if g.user %}</div></div>{% endif %}
+</body></html>

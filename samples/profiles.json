@@ -1,0 +1,37 @@
+{
+  "Java_API.pdf": [
+    "Backend developer",
+    "Java, Spring Boot, SQL, Git, JUnit, unit testing",
+    "Built Java and Spring Boot services for a course registration application. Designed REST APIs and SQL queries. Wrote unit tests covering duplicate enrolment and reviewed Git changes."
+  ],
+  "Java_Graduate.docx": [
+    "Junior developer",
+    "Java, SQL, Git, object-oriented programming",
+    "Developed a library management application in Java. Designed a relational database and used SQL joins to report inventory. Managed versions with Git."
+  ],
+  "Data_Reporting.docx": [
+    "Reporting analyst",
+    "SQL, Excel, Power BI, data cleaning, dashboards",
+    "Cleaned sales datasets with SQL and Excel. Built Power BI dashboards and validated revenue metrics against source transactions."
+  ],
+  "QA_Automation.pdf": [
+    "Software test engineer",
+    "Selenium, regression testing, Git, documentation, Java",
+    "Designed regression tests for web applications. Automated browser workflows using Selenium. Documented defects and reviewed Git changes."
+  ],
+  "Interface_Design.docx": [
+    "Product designer",
+    "Figma, UI/UX, user research, accessibility",
+    "Designed mobile interfaces and tested prototypes in user interviews. Updated wireframes after usability reviews and documented accessible components."
+  ],
+  "Python_ETL.pdf": [
+    "Data engineer",
+    "Python, pandas, SQL, data pipelines, Git",
+    "Built data pipelines to transform sales datasets. Validated SQL joins, cleaned duplicate records with pandas and automated reporting jobs."
+  ],
+  "Product_Ops.docx": [
+    "Operations associate",
+    "Excel, documentation, customer service",
+    "Maintained inventory reports with Excel. Documented customer service workflows and validated spreadsheet totals for the operations team."
+  ]
+}

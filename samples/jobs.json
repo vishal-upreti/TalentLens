@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Java Backend Developer",
+    "description": "Build Java and Spring Boot services for a course registration application. Design REST APIs, write SQL queries and unit tests, and review changes using Git.",
+    "required_skills": "java, spring boot, sql, git, unit testing",
+    "mode": "hybrid"
+  },
+  {
+    "title": "Data Analyst",
+    "description": "Analyze sales datasets with SQL and Excel. Build Power BI dashboards, clean source data and explain reporting metrics to the business team.",
+    "required_skills": "sql, excel, power bi, data cleaning, dashboards",
+    "mode": "hybrid"
+  },
+  {
+    "title": "QA Automation Intern",
+    "description": "Design regression tests for web applications. Automate workflows using Selenium, track defects and maintain test documentation in Git.",
+    "required_skills": "selenium, regression testing, git, documentation",
+    "mode": "baseline"
+  }
+]

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from 'ui.html' import csrf %}
+{% block title %}{{'Edit opening' if job else 'New opening'}}{% endblock %}
+{% block content %}<a class="back" href="{{url_for('web.jobs')}}">← Job openings</a>
+<div class="pagehead"><div><h1>{{'Edit opening' if job else 'New opening'}}</h1><p>Define the responsibilities and skills a resume can demonstrate.</p></div></div>
+<div class="detail"><form class="panel stack" method="post">{{csrf()}}{% if job %}<input type="hidden" name="revision" value="{{job.revision}}">{% endif %}
+  <label>Job title<input name="title" value="{{values.title}}" minlength="2" maxlength="120" required></label>
+  <label>Job description<textarea name="description" minlength="25" maxlength="8000" rows="7" required>{{values.description}}</textarea></label>
+  <label>Required skills<input id="required-skills" name="required_skills" value="{{values.required_skills}}" maxlength="1200" placeholder="java, sql, git"><small>Separate catalog terms with commas. An empty list uses text matching.</small></label>
+  <details><summary>Choose from {{catalog|length}} skills</summary><div class="catalog">{% for s in catalog %}<button type="button" class="chip" data-skill="{{s}}">{{s}}</button>{% endfor %}</div></details>
+  <label>Scoring mode<select aria-label="Scoring mode" name="mode"><option value="hybrid" {{'selected' if values.mode=='hybrid'}}>Hybrid · TF-IDF + SBERT</option><option value="baseline" {{'selected' if values.mode=='baseline'}}>Baseline · TF-IDF</option></select></label>
+  <button class="btn primary">{{'Save and rescore' if job else 'Publish opening'}}</button></form>
+<aside class="panel"><h2>Scoring this opening</h2><p>Hybrid combines wording, semantic similarity and skill mentions. Baseline uses wording and skill mentions.</p><p>Editing the rubric recalculates the opening’s scores in one transaction. Human review history is preserved.</p></aside></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% from 'ui.html' import pill %}
+{% block title %}Job openings{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>{{'Job openings' if g.user.role=='recruiter' else 'Browse openings'}}</h1><p>{{'Manage requirements and review submissions.' if g.user.role=='recruiter' else 'Choose a role and submit a resume for review.'}}</p></div>
+{% if g.user.role=='recruiter' %}<a class="btn primary" href="{{url_for('web.job_form')}}">＋ New opening</a>{% endif %}</div>
+<div class="jobs">{% for j in jobs %}<article class="panel"><div class="pair">{{pill(j.state)}}<small>{{j.mode|title}} scoring</small></div><h2><a href="{{url_for('web.job_detail',job_id=j.id)}}">{{j.title}}</a></h2><p>{{j.description|truncate(150)}}</p>
+<div class="pair"><small>{{(j.applicants|string+' applications') if g.user.role=='recruiter' else ('Applied' if j.applied else 'Accepting applications')}}</small><a href="{{url_for('web.job_detail',job_id=j.id)}}">View opening →</a></div></article>
+{% else %}<div class="panel">No published openings yet.</div>{% endfor %}</div>{% endblock %}

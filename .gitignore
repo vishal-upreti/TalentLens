@@ -1,0 +1,14 @@
+.venv/
+instance/
+__pycache__/
+*.py[cod]
+*.sqlite*
+.env
+model/*.onnx
+model/tokenizer.json
+*.part
+
+uploads/
+*.db
+.env.*
+*.log

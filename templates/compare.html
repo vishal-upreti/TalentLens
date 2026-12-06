@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% from 'ui.html' import score,pill %}
+{% block title %}Compare applications{% endblock %}{% block content %}
+<a class="back" href="{{url_for('web.job_detail',job_id=job.id)}}">← Applicant ranking</a><div class="pagehead"><div><h1>Compare applications</h1><p>{{job.title}} · {{weight_note(job)}}</p></div></div>
+<div class="panel scroll"><table><thead><tr><th>Review dimension</th>{% for r in rows %}<th><a href="{{url_for('web.application',app_id=r.id)}}">{{r.ref}}</a></th>{% endfor %}</tr></thead><tbody>
+<tr><th>Overall match</th>{% for r in rows %}<td>{{score(r.score)}}</td>{% endfor %}</tr><tr><th>Review stage</th>{% for r in rows %}<td>{{pill(r.status)}}</td>{% endfor %}</tr>
+{% for label,k in [('TF-IDF text similarity','text_similarity'),('SBERT semantic similarity','semantic_similarity'),('Required-skill coverage','skill_coverage')] %}<tr><th>{{label}}</th>{% for r in rows %}<td>{{(r.analysis[k]|string+'%') if r.analysis[k] is not none else '—'}}</td>{% endfor %}</tr>{% endfor %}
+{% for s in required %}<tr><th>{{s}}</th>{% for r in rows %}<td>{{'Manual review' if r.score is none else ('Mentioned' if s in r.analysis.matched_skills else 'No mention')}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endblock %}

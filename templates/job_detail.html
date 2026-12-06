@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% from 'ui.html' import csrf,pill,score,chips %}
+{% block title %}{{job.title}}{% endblock %}{% block content %}
+<a class="back" href="{{url_for('web.jobs')}}">← Job openings</a>
+<div class="pagehead"><div><h1>{{job.title}}</h1><p>{{pill(job.state)}} · {{weight_note(job)}} · Opening version {{job.revision}}</p></div>
+<a class="btn" href="{{url_for('web.job_form',job_id=job.id)}}">Edit opening</a></div>
+<details class="panel"><summary>Role description and required skills</summary><p class="pre">{{job.description}}</p>{{chips(skills)}}
+<form method="post" action="{{url_for('web.set_state',job_id=job.id)}}">{{csrf()}}<input type="hidden" name="revision" value="{{job.revision}}"><input type="hidden" name="state" value="{{'Closed' if job.state=='Open' else 'Open'}}"><button class="btn">{{'Close to new applications' if job.state=='Open' else 'Reopen applications'}}</button></form></details>
+{% if job.state=='Open' %}<details class="panel" {% if not total %}open{% endif %}><summary>Import resumes</summary>{% include 'upload_form.html' %}</details>{% endif %}
+<section class="panel"><div class="pagehead compact"><div><h2>Applicant ranking</h2><p>{{rows|length}} of {{total}} applications. Tied scores share a rank.</p></div>
+<details class="export"><summary>Export</summary><div>{% for fmt,n in [('pdf','PDF report'),('xlsx','Excel workbook'),('csv','CSV table')] %}<a href="{{url_for('web.report',job_id=job.id,fmt=fmt,**filters)}}">{{n}}</a>{% endfor %}</div></details></div>
+<form method="get" class="filters"><label>Reference or skill<input name="q" type="search" maxlength="100" value="{{filters.get('q','')}}"></label>
+<label>Stage<select name="stage" aria-label="Stage"><option value="">All stages</option>{% for s in stages %}<option {{'selected' if filters.get('stage')==s}}>{{s}}</option>{% endfor %}</select></label>
+<label>Minimum score<input name="min_score" type="number" min="0" max="100" value="{{filters.get('min_score','')}}"></label>
+<label>Sort<select name="sort" aria-label="Sort"><option value="rank">Match score</option><option value="recent" {{'selected' if filters.get('sort')=='recent'}}>Most recent</option></select></label><button class="btn soft">Filter</button></form>
+{% if rows %}<form method="get" action="{{url_for('web.compare',job_id=job.id)}}"><div class="scroll"><table><thead><tr><th>Select</th><th>Rank</th><th>Application</th><th>Match</th><th>Required skills found</th><th>Stage</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><input type="checkbox" name="id" value="{{r.id}}" aria-label="Compare {{r.ref}}"></td><td>{{r.position or '—'}}</td><td><a href="{{url_for('web.application',app_id=r.id)}}">{{r.ref}}</a></td><td>{{score(r.score)}}</td><td>{{chips(r.analysis.matched_skills,'positive')}}</td><td>{{pill(r.status)}}</td></tr>{% endfor %}
+</tbody></table></div><div class="pair"><small>Select 2–3 applications.</small><button class="btn">Compare selected</button></div></form>
+{% else %}<p>No matching applications. Import a resume or adjust the filters.</p>{% endif %}</section>
+<details class="panel"><summary>Delete job</summary>
+{% if job.state != 'Closed' or total %}<p>Close this opening and remove its applications individually before deleting it.</p>
+{% else %}<form class="stack" method="post" action="{{url_for('web.delete_job',job_id=job.id)}}">{{csrf()}}
+<input type="hidden" name="revision" value="{{job.revision}}">
+<input type="hidden" name="created" value="{{job.created_at}}">
+<label class="check"><input type="checkbox" name="confirm" value="yes" required>Permanently delete {{job.title}}.</label>
+<button class="btn danger">Delete job permanently</button></form>{% endif %}</details>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% from 'ui.html' import chips,pill %}
+{% block title %}{{job.title}}{% endblock %}{% block content %}
+<a class="back" href="{{url_for('web.jobs')}}">← Browse openings</a>
+<div class="pagehead"><div><h1>{{job.title}}</h1><p>{{pill(job.state)}} · {{job.mode|title}} matching</p></div></div>
+<div class="detail"><section class="panel"><h2>About this role</h2><p class="pre">{{job.description}}</p><h3>Required skills</h3>{{chips(skills)}}<h3>How the score is calculated</h3><p>{{weight_note(job)}}. A recruiter decides which applications advance.</p></section>
+<section class="panel">{% if own %}<h2>Your application</h2><p>{{pill(own.status)}}</p><a class="btn primary" href="{{url_for('web.application',app_id=own.id)}}">View feedback</a>
+{% elif job.state=='Open' %}<h2>Apply to this role</h2>{% include 'upload_form.html' %}{% endif %}</section></div>{% endblock %}

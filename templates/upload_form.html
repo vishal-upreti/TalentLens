@@ -1,0 +1,8 @@
+{% from 'ui.html' import csrf %}
+<form class="stack" enctype="multipart/form-data" method="post" action="{{url_for('web.upload',job_id=job.id)}}">{{csrf()}}
+{% if g.user.role=='recruiter' %}<label id="dropzone" class="drop">Choose resumes or drop files here
+  <small>PDF or DOCX · 4 MiB per file · up to 10 files · 16 MiB per request</small>
+  <input id="resumes" type="file" name="resumes" accept=".pdf,.docx" multiple required></label><div id="chosen" aria-live="polite"></div>
+  <button class="btn primary">Import and analyze</button>
+{% else %}<label>Resume file<input name="resumes" type="file" accept=".pdf,.docx" required><small>Text PDF or DOCX, up to 4 MiB.</small></label><p>The recruiter for this job can see your original document and contact details.</p><button class="btn primary">Submit application</button>{% endif %}
+</form>

@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Request {{code}}{% endblock %}
+{% block content %}<section class="panel"><small>Request {{code}}</small><h1>Unable to complete this action</h1><p>{{message}}</p><a class="btn primary" href="{{url_for('web.index')}}">Return to workspace</a></section>{% endblock %}

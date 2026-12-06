@@ -1,0 +1,5 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro score(n) %}{% if n is not none %}{{ n }}%{% else %}Unscored{% endif %}{% endmacro %}
+{% macro pill(stage) %}<span class="pill s-{{ stage|lower|replace(' ','-') }}">{{ stage }}</span>{% endmacro %}
+{% macro chips(values,kind='') %}<div class="chips">{% for x in values %}<span class="chip {{kind}}">{{x}}</span>{% else %}<span class="muted">—</span>{% endfor %}</div>{% endmacro %}
+{% macro brand() %}<span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>Talent<span>Lens</span></b></span>{% endmacro %}

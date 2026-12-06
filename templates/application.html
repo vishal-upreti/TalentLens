@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% from 'ui.html' import csrf,pill,score,chips %}
+{% block title %}Application {{ref(item.id)}}{% endblock %}{% block content %}
+<a class="back" href="{{url_for('web.job_detail',job_id=item.job_id) if recruiter else url_for('web.dashboard')}}">← {{'Applicant ranking' if recruiter else 'My applications'}}</a>
+<div class="pagehead"><div><h1>Application {{ref(item.id)}}</h1><p>{{pill(item.status)}} · {{item.title}} · {{item.created_at[:10]}} UTC</p></div><a class="btn" href="{{url_for('web.download_document',app_id=item.id)}}">Download original resume</a></div>
+<div class="detail"><div>
+  <section class="panel"><div class="pair"><div><h2>Match explanation</h2><small>{{a.mode|title}} scoring · Rubric {{a.rubric}}</small></div><strong class="big">{{score(a.match_score)}}</strong></div>
+  {% for label,k,val in [('Text similarity','lexical',a.text_similarity),('Semantic similarity','semantic',a.semantic_similarity),('Skill coverage','coverage',a.skill_coverage)] %}
+    <div class="component"><span>{{label}}<small>{{a.weights[k]}}% weight</small></span><progress aria-label="{{label}}" max="100" value="{{val or 0}}"></progress><b>{{(val|string+'%') if val is not none else '—'}}</b></div>{% endfor %}
+    <p>{{'Review the original document. No recognized work evidence was available.' if a.match_score is none else 'The overall match is the rounded weighted sum of the displayed components.'}}</p></section>
+  <section class="panel"><h2>Skill evidence</h2><h3>Matched requirements</h3>{{chips(a.matched_skills,'positive')}}<h3>Requirements without a mention</h3>{{chips(a.missing_skills,'missing')}}
+  <details><summary>Scoring input and other detected skills</summary>{{chips(a.detected_skills)}}<p class="evidence">{{item.evidence or 'No recognized terms.'}}</p></details></section>
+  <section class="panel"><h2>Interview questions</h2><ol>{% for q in questions %}<li>{{q}}</li>{% endfor %}</ol></section>
+  <section class="panel"><h2>Resume recommendations</h2><ul>{% for t in tips %}<li>{{t}}</li>{% endfor %}</ul></section>
+</div><aside>
+  {% if recruiter %}<section class="panel"><h2>Recruiter review</h2><p>Check the original resume before recording your decision.</p>
+  <form class="stack" method="post" action="{{url_for('web.review',app_id=item.id)}}">{{csrf()}}<input type="hidden" name="version" value="{{item.version}}">
+  <label>Review stage<select name="stage" aria-label="Review stage">{% for s in stages %}<option {{'selected' if item.status==s}}>{{s}}</option>{% endfor %}</select></label>
+  <label>Private review note<textarea name="note" rows="3" maxlength="1200"></textarea></label><button class="btn primary">Save review</button></form></section>{% endif %}
+  <section class="panel"><h2>Application details</h2><p>{{'Candidate submission' if item.candidate_id else 'Recruiter import'}}</p><p>{{item.filename}}</p>
+  {% if item.candidate_name %}<h3>Contact</h3><p>{{item.candidate_name}}<br>{{item.candidate_email}}</p>{% endif %}</section>
+  {% if recruiter %}<section class="panel"><h2>Review history</h2>{% for r in history %}<div class="entry"><b>{{r.previous_status}} → {{r.status}}</b><small>{{r.actor}} · {{r.created_at}} UTC</small><p class="pre">{{r.note}}</p></div>{% else %}<p>No recruiter decisions recorded yet.</p>{% endfor %}</section>
+  {% else %}<details class="panel"><summary>Withdraw application</summary><form class="stack" method="post" action="{{url_for('web.withdraw',app_id=item.id)}}">{{csrf()}}
+  <label class="check"><input type="checkbox" name="confirm" value="yes" required>I want to remove this application, its document and review history.</label><button class="btn danger">Withdraw application</button></form></details>{% endif %}
+</aside></div>
+{% if recruiter %}
+<details class="panel"><summary>Delete application</summary>
+<form class="stack" method="post" action="{{url_for('web.delete_application',app_id=item.id)}}">{{csrf()}}
+<input type="hidden" name="version" value="{{item.version}}">
+<label class="check"><input type="checkbox" name="confirm" value="yes" required>Permanently remove {{ref(item.id)}}, its resume and all reviews.</label>
+<button class="btn danger">Delete application permanently</button></form></details>
+{% endif %}
+{% endblock %}

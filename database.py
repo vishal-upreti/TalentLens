@@ -1,6 +1,7 @@
 """Request-scoped SQLite connections and short write transactions."""
 from contextlib import contextmanager
 from pathlib import Path
+import os
 import sqlite3
 
 from flask import current_app, g
@@ -10,6 +11,10 @@ ROOT = Path(__file__).resolve().parent
 
 def db():
     if "db" not in g:
+        if os.getenv("DATABASE_URL") and not current_app.testing:
+            from postgres_backend import Postgres
+            g.db = Postgres(os.environ["DATABASE_URL"])
+            return g.db
         conn = sqlite3.connect(current_app.config["DATABASE"], timeout=15, isolation_level=None)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
@@ -20,6 +25,8 @@ def db():
 
 def initialize():
     conn = db()
+    if not isinstance(conn, sqlite3.Connection):
+        return conn.initialize(ROOT)
     conn.execute("PRAGMA journal_mode=WAL")
     version = conn.execute("PRAGMA user_version").fetchone()[0]
     if version in (0, 1):
